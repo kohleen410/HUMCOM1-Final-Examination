@@ -1,45 +1,49 @@
-# UX Project Proposal & Design Strategy Handoff — UB SmartSpot (ParkUB Tracker)
+# UB SmartSpot (ParkUB Tracker) — UX Project Proposal & Design Strategy Handoff
 
 ## 1. Project Overview & Theme
-- **Project Name:** UB SmartSpot / ParkUB Tracker (University of Baguio Parking & Mobility System)
-- **Campus Context:** University of Baguio along General Luna Road and Assumption Road, Baguio City
-- **Chosen Theme:** University Campus Logistics, Transit, and Infrastructure Accessibility
-- **Core Concept:** A mobile-responsive web application tailored for UB's campus geography and commuter modes (**Cars**, **Motorcycles**, and **Bicycles**). It combines live slot counts across campus zones, a campus map and live congestion heatmap, pass reservations (morning, afternoon, whole-day, and 4-month semester passes with a 3-per-day quota and real-time validation), spoken campus and main-gate audio wayfinding (`speechSynthesis`), and downloadable offline PNG parking pass receipts.
+* **Project Name:** UB SmartSpot (ParkUB Tracker) — University of Baguio Campus Parking & Mobility System
+* **Theme:** University Campus Logistics, Transit, and Infrastructure Accessibility
+* **Campus Context:** University of Baguio (General Luna Rd. & Assumption Rd., Baguio City)
+* **Core Concept:** A mobile-responsive web application designed for the University of Baguio to provide real-time parking slot visibility, live zone occupancy heatmaps, pass reservations, daily reservation quota tracking (0/3 per day), campus audio wayfinding, and downloadable offline PNG pass receipts across car lots, motorcycle hubs, and bicycle racks.
 
-## 2. Why I Built It & Website Purpose
-- **Why I Built It:** Commuters arriving at UB gates often face uncertainty over open parking slots or bike racks, peak-hour gate queues and vehicle idling, pre-class rush stress, and unreliable mobile signal when showing proof of a pass.
-- **Website Purpose:** Give students, faculty, staff, and visitors fast pre-arrival visibility into open slots and busy zones, clear spoken and visual directions to gates and lots, straightforward pass reservations within daily limits, and saved offline pass tickets.
+## 2. Why We Built It & Purpose of the Application
+* **Why We Built It:** Commuters often face uncertain slot availability before arriving on campus, morning gate congestion and idling along General Luna Road and Assumption Road, confusion over pass plans or daily limits, and weak mobile signal near campus entrances when trying to show reservation proof.
+* **Purpose:** Give students, faculty, staff, and visitors pre-arrival clarity on open spaces, reduce unnecessary circling and gate bottlenecks, support multiple transport modes (cars, motorcycles, bicycles), provide spoken campus directions, and generate saved offline PNG tickets.
 
-## 3. How I Came Up With It
-- **Campus Observation:** Built around real congestion and entry patterns along General Luna Road (Gate 1) and Assumption Road (Gate 2) for daily campus commuters.
-- **Unified Experience:** Designed one cohesive web flow so users can check available slots by vehicle type, inspect heatmaps on a matching campus layout, validate booking details right away, hear spoken directions, and save a PNG ticket without needing constant data at the gate.
+## 3. Target Audience & Benefits
+* **Target Audience:**
+  * **Students:** Quick pre-class slot checks, daily or semester pass planning, and clear arrival guidance.
+  * **Faculty & Staff:** Schedule-aligned access, multi-month / 4-month semester passes, and reliable parking visibility.
+  * **Visitors:** Clear gate and zone guidance, spoken campus directions, and guest access.
+  * **Commuters Across Modes (Car, Motorcycle, Bicycle):** Drivers, riders, and cyclists who need pre-arrival slot awareness, weekday coding awareness, and offline pass proof.
+* **Key Benefits:**
+  * **Smarter Pre-Arrival Planning:** Check available slots across zones before heading out.
+  * **Reduced Gate Idling:** Direct gate and zone routing helps keep campus entries and exits flowing smoothly.
+  * **Flexible Pass Plans & Daily Quotas:** Supports Morning Pass, Afternoon Pass, Whole Day Pass, and Whole Semester Pass (4 Months) with a daily limit of up to 3 reservations per day (resetting daily).
+  * **Offline-Ready Proof:** Downloadable PNG pass receipts stay accessible on the device even with weak mobile signal.
+  * **Greener Commuting Support:** Gives bicycle racks and motorcycle bays clear visibility alongside car slots.
 
-## 4. Target Audience & Pain Points Addressed
-- **Target Audience:** University of Baguio students, faculty members, staff, and campus visitors riding or driving cars, motorcycles, or bicycles.
-- **Key Pain Points Addressed:**
-  - Blind arrival without knowing if parking or bike racks are open
-  - Gate queues, idling, and pre-class arrival stress
-  - Tracking pass schedules, local weekday coding awareness, and daily booking limits
-  - Needing offline pass proof when mobile signal drops near campus entrances
+## 4. How We Came Up With It & UX / Design Strategy
+* **Accessibility:** High-contrast typography and borders, clear text and status indicators alongside color cues, responsive mobile-friendly layouts, and spoken turn-by-turn campus guidance via audio wayfinding.
+* **Sustainability:** Highlights bicycle racks and motorcycle hubs right alongside car zones to encourage lower-emission commuting and cut gate idling.
+* **Timely Guidance:** Surfaces total free slots upfront, displays pass durations and daily quota rules before confirmation, and exports offline PNG tickets immediately after booking.
+* **Interface Consistency & Validation:** Keeps a consistent campus map structure across Home and Live Campus Heatmap views, supports Guest and UB Student / Faculty / Driver modes, and validates contact details, ID numbers, vehicle plates, and support messages cleanly.
 
-## 5. Explicit Interface Goals & Design Strategy
-- **Accessibility:** High-contrast borders and typography, clear navigation controls, text and icon cues paired with status colors, responsive mobile layouts, and browser `speechSynthesis` audio directions for the main gate and selected zones.
-- **Sustainability:** Equal support for motorcycle bays and bicycle racks alongside car slots to encourage lower-emission commuting and reduce gate idling.
-- **Timely UX:** Upfront free-slot counts, clear pass tiers and daily quota counters before confirmation, real-time input validation, and instant downloadable PNG passes.
+## 5. Comparison With Similar Apps & Local PH Context
+* **Similar Apps:** Well-known commercial parking apps (such as ParkMobile, SpotHero, and Passport) and Philippine parking platforms/directories (such as PayParking PH and ParkinganPH) help users find and reserve spaces.
+* **Advantages of UB SmartSpot:**
+  * **Built for UB's Campus Layout:** Focuses specifically on UB's zones, gates, and roads around General Luna Road and Assumption Road rather than broad city or commercial garages.
+  * **Multi-Vehicle Support:** Treats cars, motorcycles, and bicycles on equal footing.
+  * **Campus Audio Wayfinding & Offline PNG Pass:** Combines spoken gate/zone directions with offline PNG ticket downloads for low-signal moments.
+  * **Lightweight Browser Access:** Runs directly in a mobile or desktop browser without requiring a heavy app install.
 
-## 6. Key Benefits & Comparison with Other Apps
-- **Key Benefits:** Faster pre-arrival planning, smoother gate flow and less idling, offline PNG pass proof for weak-signal areas, and support for greener commute modes.
-- **How It Differs from Similar Apps:**
-  - **ParkMobile, SpotHero & Passport:** Primarily North American city street and commercial garage platforms (billed in USD/CAD) focused largely on cars.
-  - **Local PHP Parking Apps (e.g., LuvPark, SpotEasy, ParkinganPH):** Serve commercial or private lots and local cashless payments in PHP, whereas **UB SmartSpot** is built specifically for UB's campus gates and lots, covers cars, motorcycles, and bicycles together, provides spoken campus/main-gate wayfinding, and exports offline PNG pass tickets.
+## 6. What I Included & My Personal Touch in the Code
+* **Single-File Web Implementation (HTML, CSS, JavaScript):** Built with UB crimson and gold styling, a top header with Guest / UB Student / Faculty / Driver authentication modal, navigation tabs (`HOME`, `LIVE CAMPUS HEATMAP`, `RESERVATION (0/3 TODAY)`, `CONTACT`), and a static full-width footer.
+* **Campus Audio Wayfinding (`speechSynthesis`):** Uses the browser's built-in Web Speech API (`window.speechSynthesis` and `SpeechSynthesisUtterance`) to read out Main Gate directions and individual zone directions (Main Bldg. Lot, Assumption Wing Lot, Science Bldg. Bay, UB Gym Parking Zone, and FGB Hall Drop & Park), complete with `Main Gate Audio`, `Hear Selected Zone`, `Play Directions Audio`, and `Stop Audio` controls.
+* **Offline PNG Pass Generation (`<canvas>`):** Renders a styled parking pass receipt onto an HTML5 `<canvas>` element—including Ticket ID, holder name and role, zone, vehicle type and plate number, schedule, and pass plan—and triggers a `.png` download for offline use.
+* **Contact Details, Profile & Support Form:** Includes a Visitor & Account Profile card (displaying role, name, ID number, account status, mobile number, UB Security & Parking Desk contact details on Gen. Luna Rd., Baguio City, active daily quota, and profile photo upload) plus a UB Parking Support message form with validation (`09XXXXXXXXX` or `+639XXXXXXXXX` contact validation, full name check, and required message check).
+* **Booking Rules & Live Heatmap Telemetry:** Enforces a `0/3` daily booking cap, supports 4 pass plans (including a starting-day selector for the 4-month Whole Semester Pass), validates vehicle plate formats, updates slot counts and congestion density, and displays a Live Campus Thermal Heatmap with a congestion telemetry table.
 
-## 7. Key Functional & UI Components
-- **Authentication, Profile & Support:** Guest and UB Student/Faculty/Driver access modal with input validation, profile photo upload, account details, and a UB Parking Support inquiry form.
-- **Campus Map, Zone Selection & Audio Wayfinding:** Vehicle switcher (`Car`, `Motorcycle`, `Bicycle`), interactive zone pins and status list, turn directions per zone, and audio controls (`Main Gate Audio`, `Hear Selected Zone`, `Play Directions Audio`, and `Stop Audio`).
-- **Reservations & Offline PNG Pass:** Pass plan selector (including 4-month semester pass starting day), plate format validation, 7-day selector with a `0/3` daily quota, booking history, and HTML5 Canvas PNG ticket export.
-- **Live Heatmap & Telemetry:** Visual density indicators and zone congestion telemetry with manual live-refresh updates.
-
-## 8. Prototype Status & Next Steps for Handoff
-- **Built Prototype:** Front-end prototype in HTML, CSS, and JavaScript featuring responsive layout, client-side state, Web Speech API audio wayfinding, real-time validation, and PNG pass export.
-- **Backend & Database Sync:** Connect a persistent backend or database for real-time multi-user slot synchronization across devices.
-- **QR Codes & Field Testing:** Add scannable QR codes to passes, run browser audits (such as Chrome Lighthouse), and conduct usability trials with UB commuters and security personnel.
+## 7. Next Steps for Handoff
+* **Backend & Database Integration:** Connect slot counts, reservations, user accounts, and support messages to a persistent database for real-time multi-user syncing.
+* **QR Verification & Field Testing:** Add scannable QR codes to exported PNG passes and run usability and gate-flow tests with students, commuters, and campus security personnel.
