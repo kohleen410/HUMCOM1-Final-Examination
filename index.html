@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UB SmartSpot — Campus Parking &amp; Mobility</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    html, body { height: 100%; background: #eceef2; color: #18181b; overflow: hidden; }
+    .shell { height: 100vh; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+
+    /* HEADER */
+    header { background: #141418; color: #fff; padding: 10px 24px; display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #b91c1c; flex-shrink: 0; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo-wrap { width: 46px; height: 46px; border-radius: 10px; background: #b91c1c; border: 1.5px solid #fca5a5; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; }
+    .logo-wrap img { width: 100%; height: 100%; object-fit: cover; }
+    .brand h1 { font-size: 19px; font-weight: 800; letter-spacing: 0.3px; }
+    .brand p { font-size: 12.5px; color: #d4d4d8; }
+    .auth-bar { display: flex; align-items: center; gap: 10px; }
+    .user-badge { background: #27272a; color: #e4e4e7; border: 1px solid #3f3f46; padding: 6px 12px; border-radius: 6px; font-size: 12.5px; font-weight: 600; }
+    .btn-login, .btn-signup { padding: 7px 14px; border-radius: 6px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+    .btn-login { background: #27272a; color: #fff; border: 1px solid #52525b; }
+    .btn-signup { background: #b91c1c; color: #fff; border: none; }
+    .btn-signup:hover { background: #991b1b; }
+
+
+    /* ENHANCED CENTERED NAVIGATION TABS WITH COMPACT 12.5px BUTTONS & CLEAN GRID CENTERING */
+
+
+    nav { background: #1f1f24; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 7px 24px; flex-shrink: 0; position: relative; border-bottom: 1px solid #3f3f46; }
+
+
+    .tabs { display: flex; justify-content: center; align-items: center; gap: 12px; }
+
+
+    .tabs button { background: #27272a; border: 2px solid #3f3f46; color: #d4d4d8; font-size: 12.5px; font-weight: 800; padding: 7px 14px; cursor: pointer; border-radius: 7px; letter-spacing: 0.5px; white-space: nowrap; transition: all 0.15s ease-in-out; }
+    .tabs button:hover { background: #3f3f46; color: #fff; }
+    .tabs button.active { background: #b91c1c; color: #ffffff; border: 2px solid #ef4444; box-shadow: 0 0 10px rgba(239, 68, 68, 0.4); }
+
+
+    .nav-loc { font-size: 13.5px; color: #cbd5e1; font-weight: 600; justify-self: end; white-space: nowrap; }
+
+    /* MAIN VIEWPORT */
+    main { flex: 1; width: 100%; max-width: 1280px; margin: 0 auto; padding: 12px 20px 68px 20px; overflow: hidden; display: flex; flex-direction: column; }
+    .page { display: none; height: 100%; overflow: hidden; }
+    .page.active { display: flex; flex-direction: column; gap: 12px; }
+
+    /* HOME TAB & UNIFIED SPLIT-PANE ARCHITECTURE */
+    .banner { background: #18181b; color: #fff; padding: 9px 16px; border-radius: 6px; display: flex; justify-content: space-between; font-size: 13.5px; font-weight: 600; flex-shrink: 0; }
+    .v-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; flex-shrink: 0; }
+    .v-card { background: #fff; border: 2px solid #d4d4d8; border-radius: 8px; padding: 8px 14px; display: flex; align-items: center; justify-content: center; gap: 12px; cursor: pointer; transition: 0.15s; }
+    .v-card.active { border-color: #b91c1c; background: #fef2f2; }
+    .v-icon { width: 42px; height: 30px; object-fit: contain; }
+    .split-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: 1.55fr 1fr; gap: 14px; }
+    .card { background: #fff; border: 1px solid #d4d4d8; border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+    .card-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px solid #e4e4e7; flex-shrink: 0; }
+    .card-head h2 { font-size: 14.5px; font-weight: 700; }
+    .card-head span { font-size: 12px; color: #52525b; }
+
+    /* IDENTICAL CAMPUS MAP STRUCTURE (SHARED FOR HOME & HEATMAP) */
+    .map-box { flex: 1; min-height: 0; position: relative; background: #0f172a; border-radius: 8px; border: 1.5px solid #1e293b; overflow: hidden; font-family: 'Segoe UI', sans-serif; }
+    .map-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; opacity: 0.25; }
+    .road-h { position: absolute; left: 0; right: 0; height: 26px; background: #334155; border-top: 2px dashed #94a3b8; border-bottom: 2px dashed #94a3b8; z-index: 2; box-shadow: inset 0 0 8px rgba(0,0,0,0.4); }
+    .road-v { position: absolute; top: 0; bottom: 0; width: 26px; background: #334155; border-left: 2px dashed #94a3b8; border-right: 2px dashed #94a3b8; z-index: 2; box-shadow: inset 0 0 8px rgba(0,0,0,0.4); }
+    .bldg-box { position: absolute; border-radius: 6px; font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center; text-align: center; padding: 6px; z-index: 3; letter-spacing: 0.5px; text-transform: uppercase; box-shadow: 0 4px 10px rgba(0,0,0,0.3); border: 2px solid rgba(255,255,255,0.25); transform: translateZ(0); }
+    .bldg-main { background: linear-gradient(135deg, #1e3a8a, #3b82f6); color: #ffffff; }
+    .bldg-assumption { background: linear-gradient(135deg, #581c87, #a855f7); color: #ffffff; }
+    .bldg-science { background: linear-gradient(135deg, #065f46, #10b981); color: #ffffff; }
+    .bldg-gym { background: linear-gradient(135deg, #9a3412, #f97316); color: #ffffff; }
+    .bldg-fgb { background: linear-gradient(135deg, #831843, #ec4899); color: #ffffff; }
+    .road-tag { position: absolute; background: rgba(15, 23, 42, 0.95); color: #f8fafc; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 4px; border: 1px solid #475569; z-index: 4; box-shadow: 0 2px 6px rgba(0,0,0,0.4); }
+    .gate-badge { position: absolute; font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 999px; z-index: 5; display: flex; align-items: center; gap: 4px; box-shadow: 0 3px 8px rgba(0,0,0,0.4); text-transform: uppercase; letter-spacing: 0.4px; }
+    .gate-entry { background: #166534; color: #f0fdf4; border: 1.5px solid #4ade80; }
+    .gate-exit { background: #991b1b; color: #fef2f2; border: 1.5px solid #fca5a5; }
+    .pin { position: absolute; transform: translate(-50%, -50%); background: #b91c1c; color: #fff; border: 2px solid #fff; border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap; box-shadow: 0 4px 12px rgba(0,0,0,0.45); z-index: 6; transition: transform 0.15s, background 0.15s; }
+    .pin:hover { transform: translate(-50%, -55%) scale(1.06); }
+    .pin.full { background: #475569; }
+    .pin.selected { background: #16a34a; border-color: #bbf7d0; box-shadow: 0 0 14px rgba(22, 163, 74, 0.8); }
+
+    /* HEATMAP OVERLAY LAYERS */
+    .heat-glow-layer { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+    .heat-pin { z-index: 7; font-size: 11.5px; padding: 4px 10px; border-radius: 6px; font-weight: 800; border: 1.5px solid #fff; box-shadow: 0 4px 12px rgba(0,0,0,0.5); transform: translate(-50%, -50%); position: absolute; color: #fff; }
+
+    .z-list { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; overflow: hidden; }
+    .z-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; border: 1px solid #e4e4e7; border-radius: 6px; cursor: pointer; }
+    .z-item.active { border-color: #b91c1c; background: #fef2f2; }
+    .free-pill { background: #dcfce7; color: #166534; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+    .full-pill { background: #fee2e2; color: #991b1b; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+    .gate-note { margin-top: 8px; padding: 8px 10px; background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 6px; font-size: 12.5px; flex-shrink: 0; }
+    .btn-main { margin-top: 8px; width: 100%; padding: 10px; border: none; border-radius: 6px; background: #18181b; color: #fff; font-size: 13.5px; font-weight: 700; cursor: pointer; flex-shrink: 0; }
+    .btn-main:hover { background: #b91c1c; }
+
+    .heat-legend { display: flex; align-items: center; gap: 10px; font-size: 11.5px; font-weight: 700; }
+    .legend-bar { width: 90px; height: 10px; border-radius: 999px; background: linear-gradient(90deg, #22c55e, #eab308, #f97316, #ef4444); }
+    .heat-stats { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; justify-content: space-between; }
+    .heat-stat-item { border: 1px solid #e4e4e7; border-radius: 6px; padding: 9px 11px; background: #fafafa; }
+    .bar-track { height: 10px; border-radius: 999px; background: #e4e4e7; overflow: hidden; margin: 6px 0; }
+    .bar-fill { height: 100%; border-radius: 999px; }
+
+    /* RESERVATION FORM & MATCHING HEATMAP SCALE */
+    #page-reservation .card-head h2 { font-size: 17px; font-weight: 800; }
+    #page-reservation .card-head span { font-size: 13.5px; font-weight: 700; }
+    #page-reservation .field label { font-size: 14px; font-weight: 700; margin-bottom: 5px; }
+    #page-reservation .field input, #page-reservation .field select { font-size: 14.5px; padding: 9px 12px; border-radius: 6px; }
+    #page-reservation .plan-hint { font-size: 13px; font-weight: 600; margin-top: 4px; }
+    #page-reservation table { font-size: 14px; }
+    #page-reservation th, #page-reservation td { padding: 10px 12px; }
+    #page-reservation .btn-main { font-size: 15px; padding: 12px; }
+    #page-reservation .btn-dl { font-size: 13px; padding: 7px 12px; font-weight: 700; }
+
+    /* FORM FIELDS & REAL-TIME ERROR FEEDBACK */
+    .res-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1.25fr; gap: 14px; }
+    .field { margin-bottom: 8px; }
+    .field label { display: block; font-size: 12.5px; font-weight: 700; margin-bottom: 3px; }
+    .field input, .field select, .field textarea { width: 100%; padding: 7px 10px; border: 1.5px solid #cbd5e1; border-radius: 6px; font-size: 13px; background: #fff; transition: border-color 0.15s, background 0.15s; }
+    .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: #18181b; }
+    .field input.input-error { border: 2px solid #dc2626 !important; background: #fef2f2 !important; color: #991b1b; }
+    .err-msg { display: none; color: #dc2626; font-size: 11.5px; font-weight: 700; margin-top: 3px; }
+    .err-msg.show { display: block; }
+    .plan-hint { font-size: 11.5px; color: #475569; font-weight: 600; margin-top: 3px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { padding: 8px; border-bottom: 1px solid #e4e4e7; text-align: left; }
+    th { background: #f8fafc; font-weight: 700; }
+    .btn-dl { background: #b91c1c; color: #fff; border: none; padding: 5px 10px; border-radius: 4px; font-size: 12px; font-weight: 600; cursor: pointer; }
+
+    /* CONTACT TAB & LEFT-ALIGNED PROFILE METADATA */
+    .contact-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: 1.05fr 1.25fr; gap: 16px; }
+    .profile-box { background: #fff; border: 1px solid #d4d4d8; border-radius: 8px; padding: 24px 28px; display: flex; flex-direction: column; align-items: center; text-align: center; justify-content: space-between; gap: 12px; }
+    .profile-top { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; }
+    .avatar { width: 148px; height: 148px; border-radius: 999px; background: #18181b; display: flex; align-items: center; justify-content: center; color: #fff; overflow: hidden; border: 4px solid #b91c1c; box-shadow: 0 6px 16px rgba(0,0,0,0.18); flex-shrink: 0; }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .profile-name { font-size: 24px; font-weight: 800; color: #18181b; }
+    .tag { background: #fee2e2; color: #991b1b; font-size: 13.5px; font-weight: 700; padding: 4px 14px; border-radius: 999px; }
+    .btn-upload { background: #b91c1c; color: #fff; border: none; padding: 8px 16px; border-radius: 6px; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+    .btn-upload:hover { background: #991b1b; }
+    /* LEFT-ALIGNED METADATA FIELDS */
+    .meta { width: 100%; text-align: left; font-size: 14.5px; line-height: 1.85; border-top: 1px solid #e4e4e7; padding-top: 14px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+    .meta div { width: 100%; border-bottom: 1px dashed #f1f5f9; padding-bottom: 4px; }
+    .contact-form-card { padding: 18px 20px; justify-content: space-between; }
+    .contact-form-card .card-head h2 { font-size: 17px; }
+    .contact-form-card .field label { font-size: 14px; }
+    .contact-form-card .field input, .contact-form-card .field textarea { font-size: 14.5px; padding: 9px 12px; }
+
+    /* FULL-WIDTH SCREEN-EDGE FLOATING FOOTER */
+    .float-footer { position: fixed; left: 0; right: 0; bottom: 0; background: #141418; color: #fff; border-top: 1px solid #3f3f46; border-bottom: 3px solid #b91c1c; border-radius: 0; padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 600; box-shadow: 0 -4px 16px rgba(0,0,0,0.3); z-index: 20; }
+
+    /* MODAL */
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); align-items: center; justify-content: center; z-index: 50; }
+    .modal.open { display: flex; }
+    .modal-card { width: 100%; max-width: 410px; background: #fff; border-radius: 8px; padding: 20px; border-top: 4px solid #b91c1c; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <!-- HEADER -->
+    <header>
+      <div class="brand">
+        <div class="logo-wrap" title="UB SmartSpot Logo">
+          <img src="logo.png" alt="UB SmartSpot Logo" onerror="this.style.display='none'; document.getElementById('logoFallback').style.display='block';" />
+          <svg id="logoFallback" style="display:none;" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>
+            <path d="M10 12V6.5h2.5a2 2 0 0 1 0 4H10"/>
+          </svg>
+        </div>
+        <div>
+          <h1>UB SmartSpot</h1>
+          <p>University of Baguio Campus Parking &amp; Mobility Map</p>
+        </div>
+      </div>
+      <div class="auth-bar">
+        <span class="user-badge" id="userBadge">Guest User</span>
+        <button class="btn-login" onclick="openModal('login')">Log In</button>
+        <button class="btn-signup" onclick="openModal('signup')">Sign Up</button>
+      </div>
+    </header>
+
+    <!-- ENHANCED CENTERED NAV WITH LARGER FONTS & CLEAR BOLDER RED ACTIVE TAB -->
+
+    <nav>
+      <div></div>
+      <div class="tabs">
+        <button class="active" onclick="showPage('home', this)">HOME</button>
+        <button onclick="showPage('heatmap', this)">LIVE CAMPUS HEATMAP</button>
+        <button onclick="showPage('reservation', this)">RESERVATION (<span id="resCount">0</span>/3 Today)</button>
+        <button onclick="showPage('contact', this)">CONTACT</button>
+      </div>
+      <div class="nav-loc">Gen. Luna Rd. &amp; Assumption Rd., Baguio City</div>
+    </nav>
+
+    <!-- MAIN -->
+    <main>
+      <!-- HOME -->
+      <section id="page-home" class="page active">
+        <div class="banner">
+          <span>CAMPUS OVERVIEW: <span id="freeTotal">78</span> Free Slots Available</span>
+          <span>Interactive Campus Map</span>
+        </div>
+        <div class="v-row">
+          <div class="v-card" onclick="setVehicle('MOTORCYCLE', this)">
+            <img class="v-icon" src="motorcycle.png" alt="Motorcycle" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+            <svg style="display:none;" width="42" height="28" viewBox="0 0 64 40" fill="none" stroke="#b91c1c" stroke-width="2.5"><circle cx="14" cy="28" r="8" stroke="#18181b"/><circle cx="50" cy="28" r="8" stroke="#18181b"/><path d="M22 28h12l8-11h9M34 28l4-10-10-4h-8"/></svg>
+            <strong>MOTORCYCLE</strong>
+          </div>
+          <div class="v-card active" onclick="setVehicle('CAR', this)">
+            <img class="v-icon" src="car.png" alt="Car" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+            <svg style="display:none;" width="46" height="28" viewBox="0 0 64 40" fill="none" stroke="#18181b" stroke-width="2.5"><path d="M10 26h44v-7l-7-9H20l-6 9h-4v7z"/><circle cx="18" cy="27" r="5" fill="#b91c1c"/><circle cx="46" cy="27" r="5" fill="#b91c1c"/></svg>
+            <strong>CAR</strong>
+          </div>
+          <div class="v-card" onclick="setVehicle('BICYCLE', this)">
+            <img class="v-icon" src="bicycle.png" alt="Bicycle" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+            <svg style="display:none;" width="42" height="28" viewBox="0 0 64 40" fill="none" stroke="#b91c1c" stroke-width="2.5"><circle cx="15" cy="28" r="8" stroke="#18181b"/><circle cx="49" cy="28" r="8" stroke="#18181b"/><path d="M15 28l13-11h14l7 11M28 17l4 11h17"/></svg>
+            <strong>BICYCLE</strong>
+          </div>
+        </div>
+        <div class="split-grid">
+          <div class="card">
+            <div class="card-head"><h2>Campus Road &amp; Lot Map</h2><span>Click a zone pin</span></div>
+            <div class="map-box" id="mapBox">
+              <img class="map-photo" src="campus-map.png" alt="UB Campus Road and Lot Map" onerror="this.style.display='none';" />
+
+              <!-- DISTINCT COLORED CAMPUS BUILDINGS -->
+              <div class="bldg-box bldg-main" style="top:7%;left:31%;width:25%;height:20%;">MAIN BUILDING</div>
+              <div class="bldg-box bldg-assumption" style="top:7%;left:76%;width:20%;height:20%;">ASSUMPTION WING</div>
+              <div class="bldg-box bldg-science" style="top:43%;left:31%;width:25%;height:22%;">SCIENCE BLDG.</div>
+              <div class="bldg-box bldg-gym" style="top:78%;left:5%;width:18%;height:18%;">UB GYM</div>
+              <div class="bldg-box bldg-fgb" style="top:78%;left:76%;width:20%;height:18%;">FGB HALL</div>
+
+              <!-- CAMPUS ROADS -->
+              <div class="road-h" style="top:31%;"></div>
+              <div class="road-h" style="top:71%;"></div>
+              <div class="road-v" style="left:24%;"></div>
+              <div class="road-v" style="left:70%;"></div>
+
+              <!-- ROAD LABELS -->
+              <div class="road-tag" style="top:8px;left:3%;">Assumption Road</div>
+              <div class="road-tag" style="top:32.5%;left:43%;">General Luna Road</div>
+              <div class="road-tag" style="top:72.5%;left:43%;">Lower Campus Lane</div>
+
+              <!-- ENTRANCE &amp; EXIT WAYFINDING BADGES -->
+              <div class="gate-badge gate-entry" style="top:32%;left:1.5%;">&#10132; GATE 1 IN</div>
+              <div class="gate-badge gate-entry" style="top:2%;left:68.5%;">&#10132; GATE 2 IN</div>
+              <div class="gate-badge gate-exit" style="top:72%;left:90%;">EXIT &#10132;</div>
+              <div class="gate-badge gate-exit" style="top:92%;left:22.5%;">EXIT &#10139;</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2 id="zoneHeading">STATUS ZONE — CAR</h2><span>Live Slots</span></div>
+            <div class="z-list" id="zoneList"></div>
+            <div class="gate-note" id="gateNote"><strong>Selected Zone:</strong> Main Bldg. Lot — Gen. Luna Rd. Gate 1</div>
+            <button class="btn-main" onclick="goReserve()">Reserve Selected Zone</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- LIVE CAMPUS HEATMAP (100% IDENTICAL MAP STRUCTURE TO HOME WITH OVERLAID DENSITY GLOWS & PINS) -->
+      <section id="page-heatmap" class="page">
+        <div class="split-grid" style="flex:1;">
+          <div class="card">
+            <div class="card-head">
+              <h2>Live Campus Thermal Density Heatmap</h2>
+              <div class="heat-legend"><span>Low</span><div class="legend-bar"></div><span>Peak</span></div>
+            </div>
+            <div class="map-box" id="heatMapBox">
+              <img class="map-photo" src="campus-map.png" alt="UB Campus Road and Lot Map" onerror="this.style.display='none';" />
+
+              <!-- IDENTICAL BUILDINGS -->
+              <div class="bldg-box bldg-main" style="top:7%;left:31%;width:25%;height:20%;">MAIN BUILDING</div>
+              <div class="bldg-box bldg-assumption" style="top:7%;left:76%;width:20%;height:20%;">ASSUMPTION WING</div>
+              <div class="bldg-box bldg-science" style="top:43%;left:31%;width:25%;height:22%;">SCIENCE BLDG.</div>
+              <div class="bldg-box bldg-gym" style="top:78%;left:5%;width:18%;height:18%;">UB GYM</div>
+              <div class="bldg-box bldg-fgb" style="top:78%;left:76%;width:20%;height:18%;">FGB HALL</div>
+
+              <!-- IDENTICAL ROADS -->
+              <div class="road-h" style="top:31%;"></div>
+              <div class="road-h" style="top:71%;"></div>
+              <div class="road-v" style="left:24%;"></div>
+              <div class="road-v" style="left:70%;"></div>
+
+              <!-- IDENTICAL ROAD LABELS -->
+              <div class="road-tag" style="top:8px;left:3%;">Assumption Road</div>
+              <div class="road-tag" style="top:32.5%;left:43%;">General Luna Road</div>
+              <div class="road-tag" style="top:72.5%;left:43%;">Lower Campus Lane</div>
+
+              <!-- IDENTICAL BADGES -->
+              <div class="gate-badge gate-entry" style="top:32%;left:1.5%;">&#10132; GATE 1 IN</div>
+              <div class="gate-badge gate-entry" style="top:2%;left:68.5%;">&#10132; GATE 2 IN</div>
+              <div class="gate-badge gate-exit" style="top:72%;left:90%;">EXIT &#10132;</div>
+              <div class="gate-badge gate-exit" style="top:92%;left:22.5%;">EXIT &#10139;</div>
+
+              <!-- DYNAMIC GLOW LAYER & HEAT PINS -->
+              <div class="heat-glow-layer" id="heatGlowLayer"></div>
+              <div id="heatPinsWrap"></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>Zone Congestion Telemetry</h2><span id="livePulseTag">Live Feed</span></div>
+            <div class="heat-stats" id="heatGrid"></div>
+            <button class="btn-main" onclick="refreshHeatmap()">Refresh Live Telemetry</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- RESERVATION -->
+      <section id="page-reservation" class="page">
+        <div class="res-grid">
+          <div class="card">
+            <div class="card-head">
+              <h2>Reserve Parking Slot</h2>
+              <span id="dayQuotaTag" style="font-weight:700;color:#b91c1c;">Day Quota: 0 / 3 Max</span>
+            </div>
+            <div class="field">
+              <label>Vehicle Type</label>
+              <select id="rVeh" onchange="onVehicleChange()">
+                <option value="CAR">Car</option>
+                <option value="MOTORCYCLE">Motorcycle</option>
+                <option value="BICYCLE">Bicycle</option>
+              </select>
+            </div>
+            <div class="field"><label>Parking Zone</label><select id="rZone"></select></div>
+            <div class="field">
+              <label>Pass Plan</label>
+              <select id="rPlan" onchange="updateScheduleField()">
+                <option value="Morning Pass (8:00 AM - 12:00 PM) — PHP 150">Morning Pass (8:00 AM - 12:00 PM) — PHP 150</option>
+                <option value="Afternoon Pass (1:00 PM - 5:00 PM) — PHP 150">Afternoon Pass (1:00 PM - 5:00 PM) — PHP 150</option>
+                <option value="Whole Day Pass (7:00 AM - 7:00 PM) — PHP 250">Whole Day Pass (7:00 AM - 7:00 PM) — PHP 250</option>
+                <option value="Whole Semester Pass (4 Months) — PHP 2,500">Whole Semester Pass (4 Months) — PHP 2,500</option>
+              </select>
+            </div>
+            <div class="field" id="plateFieldWrap">
+              <label>Plate Number</label>
+              <input type="text" id="rPlate" placeholder="e.g., ABC-1234 or NAA 4521" oninput="liveValidatePlate()" />
+              <div class="err-msg" id="errPlate">Entered wrong plate number (use valid format e.g. ABC-1234)</div>
+            </div>
+            <div class="field" id="regularDateWrap">
+              <label>Select Day (Next 7 Days — Resets Daily)</label>
+              <select id="rDaySelect" onchange="updateDayQuotaDisplay()"></select>
+              <div class="plan-hint">Max 3 reservations per day. Automatically resets to 0/3 the next day.</div>
+            </div>
+            <div class="field" id="semesterMonthWrap" style="display:none;">
+              <label id="semDayLabel">Starting Day in Current Month (4-Month Semester Pass)</label>
+              <select id="rSemStartDay"></select>
+              <div class="plan-hint">Choose which day of the current month your 4-month pass starts (PHP 2,500).</div>
+            </div>
+            <button class="btn-main" onclick="bookSlot()">Confirm &amp; Generate Ticket</button>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>Reservation History &amp; Tickets</h2><span>Download PNG pass</span></div>
+            <table><thead><tr><th>Ticket ID</th><th>Zone &amp; Vehicle</th><th>Schedule</th><th>Pass</th></tr></thead><tbody id="histBody"><tr><td colspan="4" style="text-align:center;color:#71717a;padding:16px;">No bookings yet.</td></tr></tbody></table>
+          </div>
+        </div>
+      </section>
+
+      <!-- CONTACT &amp; LEFT-ALIGNED METADATA PROFILE -->
+      <section id="page-contact" class="page">
+        <div class="contact-grid">
+          <div class="profile-box">
+            <div class="profile-top">
+              <div class="avatar" id="avatarContainer">
+                <svg width="68" height="68" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5zm0 2c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5z"/></svg>
+              </div>
+              <h3 class="profile-name" id="pName">Guest Visitor</h3>
+              <span class="tag" id="pRole">Guest</span>
+              <input type="file" id="photoInput" accept="image/*" style="display:none;" onchange="previewPhoto(event)" />
+              <button type="button" class="btn-upload" onclick="document.getElementById('photoInput').click()">Upload Profile Photo</button>
+            </div>
+            <!-- LEFT ALIGNED PROFILE DETAILS -->
+            <div class="meta" id="pMeta">
+              <div><strong>ID Number:</strong> <span id="pIdVal">Guest / N/A</span></div>
+              <div><strong>Account:</strong> Guest</div>
+              <div><strong>Mobile:</strong> Not provided yet</div>
+              <div><strong>Campus Office:</strong> UB Security &amp; Parking Desk, Gen. Luna Rd., Baguio City</div>
+              <div><strong>Active Reservations Today:</strong> <span id="pCount">0</span> / 3 Max</div>
+            </div>
+          </div>
+          <div class="card contact-form-card">
+            <div class="card-head"><h2>Send a Message to UB Parking Support</h2><span>Have a question? Reach out below</span></div>
+            <div>
+              <div class="field">
+                <label>Full Name</label>
+                <input type="text" id="mName" placeholder="Please enter name" oninput="liveValidateName('mName', 'errMName')" />
+                <div class="err-msg" id="errMName">Entered wrong full name</div>
+              </div>
+              <div class="field"><label>Email Address (Optional for Guests)</label><input type="email" id="mEmail" placeholder="e.g., 20265213@s.ubaguio.edu" /></div>
+              <div class="field"><label>Message</label><textarea id="mText" rows="4" placeholder="Write your inquiry or feedback here..."></textarea></div>
+            </div>
+            <button class="btn-main" onclick="sendMsg()">Send Message</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- FULL-WIDTH SCREEN-EDGE FLOATING FOOTER -->
+    <footer class="float-footer">
+      <span>&copy; 2026 UB SmartSpot — University of Baguio Campus Parking &amp; Mobility System</span>
+      <span>General Luna Rd., Baguio City</span>
+    </footer>
+  </div>
+
+  <!-- LOG IN / SIGN UP MODAL -->
+  <div class="modal" id="authModal">
+    <div class="modal-card">
+      <h3 id="modalTitle" style="font-size:17px;margin-bottom:12px;">Log In</h3>
+      <div class="field">
+        <label>Role</label>
+        <select id="authRole" onchange="toggleId()">
+          <option value="GUEST">Guest</option>
+          <option value="STUDENT">UB Student / Faculty / Driver</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Full Name</label>
+        <input type="text" id="authName" placeholder="Please enter name" oninput="liveValidateName('authName', 'errAuthName')" />
+        <div class="err-msg" id="errAuthName">Entered wrong full name</div>
+      </div>
+      <div class="field">
+        <label>Contact Number</label>
+        <input type="tel" id="authPhone" placeholder="Please enter contact number (e.g., 09123456789)" oninput="liveValidatePhone()" />
+        <div class="err-msg" id="errAuthPhone">Entered wrong contact number (use 09XXXXXXXXX or +639XXXXXXXXX)</div>
+      </div>
+      <div class="field" id="idWrap" style="display:none;">
+        <label>ID Number</label>
+        <input type="text" id="authId" placeholder="Please enter ID number (e.g., 20265213)" oninput="liveValidateId()" />
+        <div class="err-msg" id="errAuthId">Entered wrong ID number</div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:14px;">
+        <button class="btn-main" style="margin-top:0;" onclick="saveAuth()">Continue</button>
+        <button class="btn-login" style="padding:10px 14px;" onclick="closeModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="passCanvas" width="600" height="300" style="display:none;"></canvas>
+
+  <script>
+    const data = {
+      CAR: [
+        { name: "Main Bldg. Lot", free: 45, total: 60, top: "24%", left: "61%", gate: "Gen. Luna Rd. Gate 1" },
+        { name: "North Lot", free: 21, total: 40, top: "18%", left: "86%", gate: "Assumption Rd. Gate 2" },
+        { name: "South Lot", free: 0, total: 25, top: "84%", left: "48%", gate: "Lower Campus Annex" },
+        { name: "Gate 1 Lot", free: 12, total: 50, top: "50%", left: "16%", gate: "Main Courtyard Entrance" }
+      ],
+      MOTORCYCLE: [
+        { name: "Assumption Gate MC Bay", free: 18, total: 30, top: "22%", left: "66%", gate: "Assumption Rd. Left Wing" },
+        { name: "Science Bldg. Strip", free: 9, total: 20, top: "54%", left: "63%", gate: "Upper Deck Science Wing" }
+      ],
+      BICYCLE: [
+        { name: "Bike Rack B1 (Main)", free: 0, total: 15, top: "38%", left: "42%", gate: "Beside Main Lobby" },
+        { name: "Bike Rack B2 (Gym)", free: 5, total: 15, top: "84%", left: "28%", gate: "Near UB Cardinals Gym" }
+      ]
+    };
+
+    let heat = [
+      { area: "General Luna Rd. & Gate 1", pct: 86, color: "#ef4444", note: "High Density — Peak Entry", top: "42%", left: "46%" },
+      { area: "Main Bldg. Courtyard", pct: 76, color: "#f97316", note: "Active Turnover", top: "18%", left: "44%" },
+      { area: "Assumption Rd. & North Lot", pct: 62, color: "#eab308", note: "Moderate Flow", top: "18%", left: "82%" },
+      { area: "Lower Campus & Gym Racks", pct: 38, color: "#22c55e", note: "Smooth & Open", top: "82%", left: "44%" }
+    ];
+
+    let curVeh = "CAR", curZone = "Main Bldg. Lot", list = [];
+
+    function isValidName(raw) {
+      if (/\d/.test(raw)) return false;
+      const name = raw.trim().replace(/\s+/g, " ");
+      if (name.length < 2 || name.length > 50) return false;
+      if (!/^[A-Za-zÀ-ÿ]+([ .'-][A-Za-zÀ-ÿ]+)*$/.test(name)) return false;
+      const words = name.split(" ");
+      const gibberishPatterns = ["asdf", "qwer", "zxcv", "hjkl", "bnm", "qaz", "wsx", "edc", "rfv", "tgb", "yhn", "ujm", "poiuy", "lkjhg", "mnbvc", "abcdef", "1234"];
+      for (const w of words) {
+        const clean = w.replace(/[^A-Za-z]/g, "").toLowerCase();
+        if (clean.length === 0) return false;
+        if (!/[aeiouy]/.test(clean)) return false;
+        if (/(.)\1\1/.test(clean)) return false;
+        if (/[bcdfghjklmnpqrstvwxz]{4,}/.test(clean)) return false;
+        for (const pat of gibberishPatterns) { if (clean.includes(pat)) return false; }
+        if ((w.match(/'/g) || []).length > 1) return false;
+      }
+      return true;
+    }
+
+    function checkPhoneProgressive(raw) {
+      const val = raw.trim().replace(/[\s-]/g, "");
+      if (val === "") return { isError: false, isComplete: false };
+      if (val.startsWith("+")) {
+        const target = "+639";
+        for (let i = 0; i < val.length && i < target.length; i++) { if (val[i] !== target[i]) return { isError: true, isComplete: false }; }
+        if (val.length > 4 && !/^\+639\d*$/.test(val)) return { isError: true, isComplete: false };
+        if (val.length > 13) return { isError: true, isComplete: false };
+        return { isError: false, isComplete: val.length === 13 };
+      } else if (val.startsWith("0")) {
+        if (val.length >= 2 && val[1] !== "9") return { isError: true, isComplete: false };
+        if (val.length > 2 && !/^09\d*$/.test(val)) return { isError: true, isComplete: false };
+        if (val.length > 11) return { isError: true, isComplete: false };
+        return { isError: false, isComplete: val.length === 11 };
+      } else { return { isError: true, isComplete: false }; }
+    }
+
+    function checkIdProgressive(raw) {
+      const val = raw.trim();
+      if (val === "") return { isError: false, isComplete: false };
+      const targetPrefix = "20";
+      for (let i = 0; i < val.length && i < targetPrefix.length; i++) { if (val[i] !== targetPrefix[i]) return { isError: true, isComplete: false }; }
+      if (val.length >= 3 && val[2] !== "2") return { isError: true, isComplete: false };
+      if (!/^[A-Za-z0-9-]*$/.test(val)) return { isError: true, isComplete: false };
+      if (val.length > 15) return { isError: true, isComplete: false };
+      return { isError: false, isComplete: val.length >= 8 && val.length <= 15 };
+    }
+
+    function isValidPlate(raw) {
+      const val = raw.trim().toUpperCase();
+      return /^([A-Z]{2,3}[-\s]?\d{3,5}|\d{3,4}[-\s]?[A-Z]{2,3})$/.test(val);
+    }
+
+    function setFieldError(inputId, errId, isError) {
+      const inp = document.getElementById(inputId), err = document.getElementById(errId);
+      if (!inp || !err) return;
+      if (isError) { inp.classList.add("input-error"); err.classList.add("show"); }
+      else { inp.classList.remove("input-error"); err.classList.remove("show"); }
+    }
+
+    function liveValidateName(inputId, errId) {
+      const val = document.getElementById(inputId).value;
+      if (val.trim() === "") { setFieldError(inputId, errId, false); return false; }
+      const ok = isValidName(val);
+      setFieldError(inputId, errId, !ok);
+      return ok;
+    }
+
+    function liveValidatePhone() {
+      const val = document.getElementById("authPhone").value;
+      const res = checkPhoneProgressive(val);
+      setFieldError("authPhone", "errAuthPhone", res.isError);
+      return res.isComplete && !res.isError;
+    }
+
+    function liveValidateId() {
+      const val = document.getElementById("authId").value;
+      const res = checkIdProgressive(val);
+      setFieldError("authId", "errAuthId", res.isError);
+      return res.isComplete && !res.isError;
+    }
+
+    function liveValidatePlate() {
+      if (document.getElementById("rVeh").value === "BICYCLE") { setFieldError("rPlate", "errPlate", false); return true; }
+      const val = document.getElementById("rPlate").value;
+      if (val.trim() === "") { setFieldError("rPlate", "errPlate", false); return false; }
+      const ok = isValidPlate(val);
+      setFieldError("rPlate", "errPlate", !ok);
+      return ok;
+    }
+
+    function initCalendars() {
+      const daySel = document.getElementById("rDaySelect"), semSel = document.getElementById("rSemStartDay"), now = new Date();
+      daySel.innerHTML = "";
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
+        const key = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+        const label = d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }) + (i === 0 ? " (Today)" : "");
+        const opt = document.createElement("option");
+        opt.value = key;
+        opt.dataset.label = d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+        opt.textContent = label;
+        daySel.appendChild(opt);
+      }
+      const curMonthName = now.toLocaleDateString("en-US", { month: "long" });
+      document.getElementById("semDayLabel").textContent = `Starting Day in ${curMonthName} (4-Month Semester Pass)`;
+      const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+      semSel.innerHTML = "";
+      for (let day = now.getDate(); day <= daysInMonth; day++) {
+        const start = new Date(now.getFullYear(), now.getMonth(), day);
+        const end = new Date(now.getFullYear(), now.getMonth() + 4, day);
+        const fmt = dt => dt.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+        const opt = document.createElement("option");
+        opt.value = `${fmt(start)} – ${fmt(end)} (4 Months)`;
+        opt.textContent = `${fmt(start)} (Covers ${fmt(start)} – ${fmt(end)})`;
+        semSel.appendChild(opt);
+      }
+      updateDayQuotaDisplay();
+    }
+
+    function getDayBookingCount(dayKey) { return list.filter(item => item.dayKey === dayKey).length; }
+
+    function updateDayQuotaDisplay() {
+      const todayKey = document.getElementById("rDaySelect").options[0]?.value;
+      const selectedKey = document.getElementById("rPlan").value.includes("Semester") ? "SEMESTER" : document.getElementById("rDaySelect").value;
+      const todayCount = getDayBookingCount(todayKey);
+      const selCount = getDayBookingCount(selectedKey);
+      document.getElementById("resCount").textContent = todayCount;
+      document.getElementById("pCount").textContent = todayCount;
+      document.getElementById("dayQuotaTag").textContent = `Selected Day: ${selCount} / 3 Max`;
+    }
+
+    function onVehicleChange() {
+      fillZones();
+      const isBike = document.getElementById("rVeh").value === "BICYCLE";
+      document.getElementById("plateFieldWrap").style.display = isBike ? "none" : "block";
+      if (isBike) setFieldError("rPlate", "errPlate", false);
+    }
+
+    function updateScheduleField() {
+      const isSem = document.getElementById("rPlan").value.includes("Semester");
+      document.getElementById("regularDateWrap").style.display = isSem ? "none" : "block";
+      document.getElementById("semesterMonthWrap").style.display = isSem ? "block" : "none";
+      updateDayQuotaDisplay();
+    }
+
+    function drawHome() {
+      const zArr = data[curVeh], zList = document.getElementById("zoneList"), box = document.getElementById("mapBox");
+      zList.innerHTML = "";
+      box.querySelectorAll(".pin").forEach(el => el.remove());
+      let sum = 0;
+      zArr.forEach(z => {
+        sum += z.free;
+        const ok = z.free > 0, sel = z.name === curZone;
+        const item = document.createElement("div");
+        item.className = "z-item" + (sel ? " active" : "");
+        item.innerHTML = `<div><strong style="font-size:13.5px;">${z.name}</strong><div style="font-size:12px;color:#52525b;">${z.free}/${z.total} slots</div></div><span class="${ok ? 'free-pill' : 'full-pill'}">${ok ? z.free + ' Free' : 'Full'}</span>`;
+        item.onclick = () => pickZone(z);
+        zList.appendChild(item);
+
+        const pin = document.createElement("button");
+        pin.type = "button";
+        pin.className = "pin" + (sel ? " selected" : (!ok ? " full" : ""));
+        pin.style.top = z.top;
+        pin.style.left = z.left;
+        pin.textContent = `${z.name.split(" ")[0]} (${z.free})`;
+        pin.onclick = () => pickZone(z);
+        box.appendChild(pin);
+      });
+      document.getElementById("freeTotal").textContent = sum;
+      document.getElementById("zoneHeading").textContent = `STATUS ZONE — ${curVeh}`;
+    }
+
+    function pickZone(z) {
+      curZone = z.name;
+      document.getElementById("gateNote").innerHTML = `<strong>Selected Zone:</strong> ${z.name} — ${z.gate}`;
+      drawHome();
+    }
+
+    function setVehicle(v, el) {
+      curVeh = v;
+      document.querySelectorAll(".v-card").forEach(c => c.classList.remove("active"));
+      el.classList.add("active");
+      pickZone(data[v][0]);
+    }
+
+    /* DRAW HEATMAP GLOW OVERLAY ON IDENTICAL MAP */
+    function drawHeat() {
+      const g = document.getElementById("heatGrid");
+      g.innerHTML = "";
+      const glowWrap = document.getElementById("heatGlowLayer");
+      const pinsWrap = document.getElementById("heatPinsWrap");
+      glowWrap.innerHTML = "";
+      pinsWrap.innerHTML = "";
+
+      heat.forEach(h => {
+        const d = document.createElement("div");
+        d.className = "heat-stat-item";
+        d.innerHTML = `<div style="display:flex;justify-content:space-between;"><strong style="font-size:13px;">${h.area}</strong><strong style="font-size:13px;color:${h.color};">${h.pct}%</strong></div><div class="bar-track"><div class="bar-fill" style="width:${h.pct}%;background:${h.color};"></div></div><div style="font-size:11.5px;color:#52525b;">${h.note}</div>`;
+        g.appendChild(d);
+
+        // Radial Thermal Glow Element
+        const glow = document.createElement("div");
+        glow.style.position = "absolute";
+        glow.style.top = h.top;
+        glow.style.left = h.left;
+        glow.style.width = "140px";
+        glow.style.height = "140px";
+        glow.style.transform = "translate(-50%, -50%)";
+        glow.style.borderRadius = "999px";
+        glow.style.background = `radial-gradient(circle, ${h.color}cc 0%, ${h.color}44 50%, transparent 75%)`;
+        glowWrap.appendChild(glow);
+
+        // Congestion Telemetry Pin Badge
+        const pin = document.createElement("div");
+        pin.className = "heat-pin";
+        pin.style.top = h.top;
+        pin.style.left = h.left;
+        pin.style.background = h.color;
+        pin.textContent = `${h.area.split("&")[0].trim()} (${h.pct}%)`;
+        pinsWrap.appendChild(pin);
+      });
+    }
+
+    function refreshHeatmap() {
+      heat = heat.map(item => {
+        const delta = Math.floor(Math.random() * 11) - 5;
+        const next = Math.max(25, Math.min(96, item.pct + delta));
+        const color = next >= 80 ? "#ef4444" : next >= 68 ? "#f97316" : next >= 50 ? "#eab308" : "#22c55e";
+        return { ...item, pct: next, color };
+      });
+      document.getElementById("livePulseTag").textContent = "Updated " + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      drawHeat();
+    }
+
+    function showPage(name, btn) {
+      document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tabs button").forEach(b => b.classList.remove("active"));
+      document.getElementById("page-" + name).classList.add("active");
+      if (btn) btn.classList.add("active");
+      if (name === "heatmap") drawHeat();
+      if (name === "reservation") onVehicleChange();
+    }
+
+    function goReserve() {
+      showPage("reservation", document.querySelectorAll(".tabs button")[2]);
+      document.getElementById("rVeh").value = curVeh;
+      onVehicleChange();
+      document.getElementById("rZone").value = curZone;
+    }
+
+    function fillZones() {
+      const v = document.getElementById("rVeh").value;
+      const s = document.getElementById("rZone");
+      s.innerHTML = "";
+      data[v].forEach(z => {
+        const o = document.createElement("option");
+        o.value = z.name;
+        o.textContent = `${z.name} (${z.free} free)`;
+        s.appendChild(o);
+      });
+    }
+
+    function bookSlot() {
+      const v = document.getElementById("rVeh").value;
+      const z = document.getElementById("rZone").value;
+      const plan = document.getElementById("rPlan").value;
+      const isSem = plan.includes("Semester");
+      const daySel = document.getElementById("rDaySelect");
+      const dayKey = isSem ? "SEMESTER" : daySel.value;
+
+      if (!isSem && getDayBookingCount(dayKey) >= 3) {
+        alert("Maximum of 3 reservations reached for this day. Please pick another day (resets to 0/3 the next day).");
+        return;
+      }
+
+      let plateDisplay = "Bicycle";
+      if (v !== "BICYCLE") {
+        const plateRaw = document.getElementById("rPlate").value.trim();
+        if (!isValidPlate(plateRaw)) {
+          setFieldError("rPlate", "errPlate", true);
+          return;
+        }
+        plateDisplay = plateRaw.toUpperCase();
+      }
+
+      const scheduleText = isSem ? document.getElementById("rSemStartDay").value : daySel.options[daySel.selectedIndex].dataset.label;
+      const id = "UB-" + Math.floor(100000 + Math.random() * 900000);
+      list.unshift({ id, v, z, plan, plate: plateDisplay, schedule: scheduleText, dayKey });
+      updateDayQuotaDisplay();
+      drawHist();
+      alert("Ticket created: " + id);
+    }
+
+    function drawHist() {
+      const tb = document.getElementById("histBody");
+      tb.innerHTML = "";
+      list.forEach((b, i) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td><strong>${b.id}</strong></td><td>${b.z}<br><span style="color:#64748b;">${b.v} | ${b.plate}</span></td><td>${b.schedule}</td><td><button class="btn-dl" onclick="dlPass(${i})">Download</button></td>`;
+        tb.appendChild(tr);
+      });
+    }
+
+    function dlPass(i) {
+      const b = list[i], c = document.getElementById("passCanvas"), ctx = c.getContext("2d");
+      ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, 600, 300);
+      ctx.fillStyle = "#b91c1c"; ctx.fillRect(0, 0, 600, 56);
+      ctx.fillStyle = "#fff"; ctx.font = "bold 20px sans-serif"; ctx.fillText("UB SmartSpot Parking Pass", 24, 36);
+      ctx.fillStyle = "#18181b"; ctx.font = "bold 17px sans-serif"; ctx.fillText("Ticket: " + b.id, 24, 96);
+      ctx.font = "14px sans-serif";
+      ctx.fillText("Zone: " + b.z, 24, 130);
+      ctx.fillText("Vehicle / Plate: " + b.v + " (" + b.plate + ")", 24, 160);
+      ctx.fillText("Schedule: " + b.schedule, 24, 190);
+      ctx.fillText("Plan: " + b.plan, 24, 220);
+      const a = document.createElement("a");
+      a.download = b.id + "_Pass.png";
+      a.href = c.toDataURL("image/png");
+      a.click();
+    }
+
+    function previewPhoto(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById("avatarContainer").innerHTML = `<img src="${reader.result}" alt="Profile Photo" />`;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function openModal(m) {
+      document.getElementById("modalTitle").textContent = m === "signup" ? "Sign Up" : "Log In";
+      toggleId();
+      document.getElementById("authModal").classList.add("open");
+    }
+    function closeModal() { document.getElementById("authModal").classList.remove("open"); }
+    function toggleId() { document.getElementById("idWrap").style.display = document.getElementById("authRole").value === "STUDENT" ? "block" : "none"; }
+    function saveAuth() {
+      const role = document.getElementById("authRole").value;
+      const name = document.getElementById("authName").value.trim().replace(/\s+/g, " ");
+      const phone = document.getElementById("authPhone").value.trim();
+      const id = document.getElementById("authId").value.trim();
+
+      const nameOk = isValidName(name);
+      const phoneRes = checkPhoneProgressive(phone);
+      const phoneOk = phoneRes.isComplete && !phoneRes.isError;
+      const idRes = checkIdProgressive(id);
+      const idOk = role === "GUEST" || (idRes.isComplete && !idRes.isError);
+
+      setFieldError("authName", "errAuthName", !nameOk);
+      setFieldError("authPhone", "errAuthPhone", !phoneOk);
+      if (role === "STUDENT") setFieldError("authId", "errAuthId", !idOk);
+      if (!nameOk || !phoneOk || !idOk) return;
+
+      document.getElementById("userBadge").textContent = role === "GUEST" ? "Guest: " + name : name + " (" + id + ")";
+      document.getElementById("pName").textContent = name;
+      document.getElementById("pRole").textContent = role === "GUEST" ? "Guest" : "UB Student / Faculty / Driver";
+      document.getElementById("pIdVal").textContent = role === "GUEST" ? "Guest / N/A" : id;
+      const todayCount = getDayBookingCount(document.getElementById("rDaySelect").options[0]?.value);
+      document.getElementById("pMeta").innerHTML = role === "GUEST"
+        ? `<div><strong>ID Number:</strong> Guest / N/A</div><div><strong>Account:</strong> Guest</div><div><strong>Mobile:</strong> ${phone}</div><div><strong>Campus Office:</strong> UB Security &amp; Parking Desk, Gen. Luna Rd., Baguio City</div><div><strong>Active Reservations Today:</strong> <span id="pCount">${todayCount}</span> / 3 Max</div>`
+        : `<div><strong>ID Number:</strong> ${id}</div><div><strong>Account:</strong> UB Student / Faculty / Driver</div><div><strong>Mobile:</strong> ${phone}</div><div><strong>Campus Office:</strong> UB Security &amp; Parking Desk, Gen. Luna Rd., Baguio City</div><div><strong>Active Reservations Today:</strong> <span id="pCount">${todayCount}</span> / 3 Max</div>`;
+      document.getElementById("mName").value = name;
+      setFieldError("mName", "errMName", false);
+      closeModal();
+    }
+
+    function sendMsg() {
+      const name = document.getElementById("mName").value.trim(), txt = document.getElementById("mText").value.trim();
+      if (!isValidName(name)) { setFieldError("mName", "errMName", true); return; }
+      if (txt.length < 5) { alert("Please enter a clear message first."); return; }
+      alert("Message sent by " + name + " to UB Parking Support.");
+      document.getElementById("mText").value = "";
+    }
+
+    initCalendars();
+    drawHome();
+    drawHeat();
+    onVehicleChange();
+  </script>
+</body>
+</html>

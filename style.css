@@ -1,0 +1,62 @@
+/* ==========================================
+   DESIGN TOKENS & GLOBAL ROOT VARIABLES
+   ========================================== */
+:root {
+    --primary-color: #0f172a;
+    --secondary-color: #1e3a8a;
+    --accent-color: #00a8cc;
+    --success-color: #22c55e;
+    --danger-color: #ef4444;
+    --bg-main: #f8fafc;
+    --card-bg: #ffffff;
+    --text-main: #1e293b;
+    --text-muted: #64748b;
+    --border-color: #e2e8f0;
+
+    --font-base: 'Inter', system-ui, -apple-system, sans-serif;
+    --font-size-sm: 11px;
+    --font-size-md: 13px;
+    --font-size-lg: 16px;
+
+    --radius-sm: 8px;
+    --radius-md: 14px;
+    --radius-lg: 24px;
+    --shadow-subtle: 0 2px 4px rgba(0, 0, 0, 0.02);
+}
+
+/* Global Baseline Reset */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-base);
+}
+
+body {
+    background-color: var(--primary-color);
+    color: #ffffff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+}
+
+.welcome-box {
+    text-align: center;
+    background-color: var(--secondary-color);
+    padding: 40px;
+    border-radius: var(--radius-lg);
+    border: 2px solid var(--accent-color);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+}
+
+.welcome-box h1 {
+    font-size: 18px;
+    margin-bottom: 10px;
+    letter-spacing: 0.5px;
+}
+
+.welcome-box p {
+    font-size: 13px;
+    color: #94a3b8;
+}
